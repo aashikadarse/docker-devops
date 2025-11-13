@@ -1,0 +1,144 @@
+Before starting , check this https://github.com/aashikadarse/Docker
+
+BASIC COMMANDS
+---------------
+Run – Start a Container
+docker run nginx
+
+
+This command:
+Downloads the nginx image (if not already available locally).
+Creates a new container from that image.
+Starts the container immediately.
+If the image isn’t available locally → Docker automatically pulls it from Docker Hub.
+
+List Containers
+---------------
+Command	                     Description
+docker ps	                Lists only running containers
+docker ps -a	            Lists all containers (running, stopped, or exited)
+
+Example:
+docker ps
+docker ps -a
+
+Stop a Container
+----------------
+Stop a container by its Container ID or Name:
+docker stop <container_id>
+or
+docker stop <container_name>
+
+Example:
+docker stop nginx-container
+
+Remove a Container
+-------------------
+To delete a container permanently:
+
+docker rm <container_name>
+Example:
+docker rm nginx-container
+Note: You must stop a running container before removing it.
+
+List Docker Images
+-------------------
+docker images
+Shows: Repository name   Tag  Image ID  Creation date  Size
+
+ Remove a Docker Image
+ ---------------------
+docker rmi nginx
+
+Removes the specified image.
+---------------------------
+ If an image has dependent containers, you must first remove them:
+
+docker rmi <container_id>
+docker rmi nginx
+
+ Pull Image (Without Running)
+ ----------------------------
+docker pull nginx
+ Downloads the nginx image only — doesn’t start a container.
+
+Append a Command to a Container
+----------------------------------
+You can append commands after the image name to control execution.
+
+Example:
+docker run ubuntu sleep 5
+Runs a container based on Ubuntu.
+Executes the command sleep 5 (container runs for 5 seconds and stops automatically).
+
+ Execute Command on a Running Container
+ ------------------------------------
+docker exec <container_name> <command>
+Example:
+docker exec nginx-container ls /usr/share/nginx/html
+or to open shell:
+docker exec -it nginx-container bash
+ 
+ 
+Attach vs Detach
+----------------
+Attached Mode (Foreground)
+docker run nginx
+
+Displays logs/output directly in your terminal.
+You can stop it with Ctrl + C.
+
+Detached Mode (Background)
+--------------------------
+docker run -d nginx
+Runs in the background.
+Terminal is free for other commands.
+Check container status using:
+docker ps
+
+
+cat /etc/*release*
+
+Explanation
+Part	                 Meaning
+cat	                 Command used to view (concatenate and display) file contents.
+/etc/	               Directory where system configuration files are stored in Linux.
+*release*	           A wildcard pattern — matches any file name that contains “release” anywhere in it.
+what does it do?
+This command displays the contents of all files in /etc/ that have “release” in their name.
+
+Common files that match:
+/etc/os-release
+/etc/lsb-release
+/etc/redhat-release
+/etc/system-release
+
+These files contain Linux distribution information, like:
+                                                         OS name
+                                                         Version number
+                                                         Codename
+                                                         ID, etc.
+Example Output
+If you run:
+cat /etc/*release*
+You might see something like this 
+
+ini
+Copy code
+NAME="Ubuntu"
+VERSION="22.04.3 LTS (Jammy Jellyfish)"
+ID=ubuntu
+ID_LIKE=debian
+PRETTY_NAME="Ubuntu 22.04.3 LTS"
+VERSION_ID="22.04"
+
+In short:
+cat /etc/*release* → Shows which Linux distribution and version you’re using.
+
+
+
+
+
+
+
+
