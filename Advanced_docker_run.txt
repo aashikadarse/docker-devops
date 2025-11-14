@@ -1,0 +1,241 @@
+docker run ubuntu sh -c "cat /etc/*release*"
+
+Part   	                      Meaning
+sh	                  starts a shell inside the container
+-c	                  execute the following string as a command
+"cat /etc/*release*"	actual command that shell will run ,to get the version of os
+
+Apppend a tag
+------------
+docker run ubuntu:17.10 sh -c "cat /etc/*release*"
+
+docker run ubuntu sleep 15
+
+Docker runs a new container using the ubuntu image
+Inside that container, it executes the command:
+sleep 15
+This means:
+          Do nothing for 15 seconds
+          Just pause silently
+          After 15 seconds → the command finishes → the container automatically stops
+
+installing- docker run jenkins/jenkins
+
+Jenkins
+-------
+Jenkins is a CI/CD automation tool.
+
+CI → Continuous Integration
+CD → Continuous Delivery / Deployment
+
+Jenkins helps to:
+                 Automatically run builds
+                 Automatically run test cases
+                 Automatically deploy code
+                 Automate DevOps pipelines
+
+Companies use Jenkins to automate daily tasks, example:
+                                                       ✔ Build code when developers push to GitHub
+                                                       ✔ Deploy to AWS servers automatically
+                                                       ✔ Run unit tests
+                                                       ✔ Create pipeline for full project
+                                                       ✔ Notify developers if build fails
+
+ Why run Jenkins inside Docker?
+----------------------------------
+Normally, installing Jenkins manually takes 20–30 minutes.
+But with Docker:
+                docker run jenkins/jenkins
+
+Within 5 seconds, Jenkins is installed and ready.
+Also:
+      No need to install Java
+      No need to configure paths
+      It runs cleanly inside a container
+      You can delete/restart easily
+
+You can create new Jenkins setups quickly
+This is why in real DevOps, Jenkins is ALWAYS run in Docker or Kubernetes.
+
+Port mapping
+--------------------------
+docker run -d -p 8080:8080 -p 50000:50000 --name jenkins jenkins/jenkins
+
+docker run- Start and create a new container.
+-d (detached mode)-Runs Jenkins in the background.
+If you don’t use -d, the terminal gets stuck and you cannot type anything else.
+-p 8080:8080  Port mapping:
+                           Left (host machine): your laptop port 8080
+                           Right (container): Jenkins inside container uses port 8080
+This makes Jenkins available in browser using:
+                                              http://localhost:8080
+
+Without port mapping → browser cannot talk to container.
+
+-p 50000:50000   Jenkins uses this for slave nodes (agents).
+                  Keep it mapped for real DevOps pipelines.
+
+--name jenkins-Give the container a name.
+
+Without this, Docker gives random names like:
+                                             gentle_brown
+Hard to remember.
+
+jenkins/jenkins
+
+This is the official Jenkins Docker image.
+
+Unlocking Jenkins (Password Retrieval)
+---------------------------------------
+To get admin password:
+
+docker exec -it jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+Why?
+Because Jenkins stores its data inside the container’s filesystem.
+This command goes inside the container and reads the password file.
+
+delete the first Jenkins container earlier created one 
+-------------------------------------------------------
+You deleted the first container because we needed to add volume mapping.
+
+Without volume:
+               Jenkins data will be lost when container stops
+               All jobs will disappear
+               Plugins will be gone
+               Settings reset
+
+So we deleted the old one and created a new Jenkins with volume.
+
+ Volume Mapping and Why Required?
+--------------------------------------
+We later used:
+
+docker run -d -p 8080:8080 -p 50000:50000 -v C:\jenkins-data:/var/jenkins_home --name jenkins jenkins/jenkins
+
+ What does it mean?
+
+Left side: folder on your Windows
+C:\jenkins-data
+
+Right side: folder inside Jenkins container
+/var/jenkins_home
+
+This keeps Jenkins data safe.
+
+Jenkins Setup Steps (First Login)
+----------------------------------------
+Open browser → http://localhost:8080
+Enter the admin password
+Choose Install Suggested Plugins
+Create admin account:
+                     Username
+                     Password
+                     Full name
+                     Email
+
+Jenkins home page appears
+Create Your First Freestyle Project
+----------------------------------
+Step 1 — Click New Item
+Give name: my-first-job
+Choose:Freestyle project
+Click OK.
+
+ Add a Build Step
+------------------
+Scroll down → Find:
+
+✔ Build section
+✔ Click Add build step
+
+If using Linux container (Jenkins official image is Linux):
+Choose: Execute shell
+Enter:
+echo "Hello Jenkins"
+Click Save
+
+ Run the Job
+--------------
+On left side click: Build Now
+A new blue/green item (#1) will appear under:
+Build History
+
+Check Job Output (Console Output)
+-------------------------------
+Click:
+
+#1
+→ Console Output
+you should see:
+
+Hello Jenkins
+Finished: SUCCESS
+
+
+If you see this, Jenkins is working 100% correctly.
+ How to Start/Stop Jenkins Later
+ -------------------------------
+Stop Jenkins:
+docker stop jenkins
+
+Start Jenkins again:
+docker start jenkins
+Since we used a volume, all your jobs & settings remain safe.
+
+How to open Jenkins again later
+---------------------------------
+Simply run in browser:
+
+http://localhost:8080
+
+You will NOT be asked for password again (you already created admin user).
+
+Jenkins First Job Explanation
+----------------------------
+You created a Freestyle job:
+
+echo "Hello Jenkins"
+
+
+This job proved:
+                 ✔ Jenkins is correctly installed
+                 ✔ Jenkins container can execute Linux commands
+                 ✔ Jenkins workspace is working 
+                 ✔ Build pipeline is running
+
+This is how every real pipeline starts.
+
+My Build Failed First Time
+ I selected:
+ Execute Windows batch command
+ But Jenkins is running inside Ubuntu Linux container, so it couldn't find cmd.exe.
+ Correct option: Execute Shell (Linux)
+ After using it → SUCCESS.
+
+
+ Where is Jenkins Used in Real IT Companies?
+--------------------------------------------
+Companies use Jenkins for:
+                          Continuous Integration (CI)
+                         Deploying applications automatically
+                         Building Docker images
+                         Deploying to Kubernetes clusters
+                         Pulling code from GitHub and building it
+                         Running automated test cases
+                         Scheduling DevOps jobs
+                         Building backend apps (Java, Python, Node)
+                         Deploying microservices
+
+Jenkins = Core DevOps automation tool.
+ Relationship Between Docker and Jenkins
+ ----------------------------------------
+Jenkins	                          Docker
+Automates tasks	            Runs applications
+CI/CD tool	                Container platform
+Controls builds	                 Hosts apps
+Can build Docker images	     Can run Jenkins
+
+Jenkins often runs in Docker and also builds Docker images.
+
+They work together in DevOps pipelines.
