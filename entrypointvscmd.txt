@@ -1,0 +1,70 @@
+Both CMD and ENTRYPOINT decide what runs inside a Docker container.
+
+But they behave differently.
+
+1. ENTRYPOINT
+--------------
+Always runs
+Cannot be overridden easily
+Makes your container act like a fixed executable
+
+Used when:
+You want the container to run the same main program every time.
+
+Example
+ENTRYPOINT ["python", "app.py"]
+
+
+Even if user runs:
+docker run myapp hello
+"hello" will be treated as an argument to ENTRYPOINT, not a new command.
+
+2. CMD
+---------
+Provides default arguments or a default command
+Can be overridden when running the container
+
+Used when:
+You want to allow the user to replace the command.
+
+Example
+CMD ["python", "app.py"]
+
+
+If user runs:
+docker run myapp python other.py
+
+
+ CMD is ignored
+ python other.py is executed instead
+
+One-Line Difference
+---------------------
+Feature	                                          ENTRYPOINT	                              CMD
+Can it be overridden?	                               ❌ No	                               ✔ Yes
+What does it do?	                                 Main program	                      Default command/arguments
+Best for?	                                         Fixed behavior	                        Flexible behavior
+
+Simple Combined Example:
+------------------------
+ENTRYPOINT ["ping"]
+CMD ["google.com"]
+
+
+Running:
+docker run ping-app
+
+
+Runs:
+Ping google.com
+
+
+But if you run:
+docker run ping-app yahoo.com
+
+
+It becomes:
+ping yahoo.com
+
+
+ENTRYPOINT stays same → CMD changes.
