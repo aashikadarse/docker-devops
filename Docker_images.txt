@@ -1,0 +1,222 @@
+Docker-image
+------------
+A lightweight package containing:
+                                 Application code
+                                 Dependencies
+                                 OS libraries
+                                 Created using a Dockerfile.
+What is a Dockerfile?
+    A text file with instructions to build images.
+
+Basic format:
+             FROM <base-image>
+             RUN <install something> 
+             COPY <copy files>
+             ENV <set variables>
+             CMD <start command>
+
+Building the Image
+Create Project Folder:
+-----------------------
+mkdir flask-docker-app
+cd flask-docker-app
+
+Create Flask App (app.py)
+------------------------
+New-Item app.py
+notepad app.py
+
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello from Flask in Docker!"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+
+->New-Item app.py
+   This creates a new file called app.py in your current folder.
+   Think of it like: “Hey Windows, make a new blank file named app.py.”
+   If the file already exists, it will either overwrite or fail depending on settings.
+Why we need it:
+               Docker needs a Python file (app.py) to run your Flask app.
+
+-> notepad app.py
+   Opens the file app.py in Notepad so you can write code.
+   You paste the Flask code here and save it.
+
+->Flask Code Explained
+from flask import Flask
+Imports the Flask library so we can use it to create a web application.
+Flask is a class that handles everything about the web server.
+
+app = Flask(__name__)
+Creates a Flask application object called app.
+__name__ tells Flask where the app is located (helps find templates, static files, etc.).
+
+@app.route('/')
+def home():
+    return "Hello from Flask in Docker!"
+
+@app.route('/') → This is a route decorator.
+It tells Flask: “When someone visits / (the homepage), run this function.”
+def home(): → This function runs when someone visits /.
+return "Hello from Flask in Docker!" → Sends this text to the browser.
+
+So if you go to http://localhost:5000/, you will see:
+
+Hello from Flask in Docker!
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+
+This line runs the Flask app if the file is executed directly.
+host="0.0.0.0" → Makes the app accessible from any IP, not just inside the container.
+port=5000 → The app listens on port 5000.
+Without this, Flask wouldn’t start the web server.
+
+Host
+-----
+What is host in Flask?
+app.run(host="0.0.0.0")
+Host is the IP address where your Flask app will listen for requests.
+Some options:
+Host value	    Meaning
+"127.0.0.1"	   Only accessible from the same machine (localhost).
+"0.0.0.0"	     Accessible from any machine or container that can reach this host.
+
+What is port in Flask?
+app.run(port=5000)
+
+Port is like a door number to your house.
+Computers use IP + Port to know which app to send requests to.
+
+Example:
+Your Windows machine is 127.0.0.1 (localhost)
+Flask app runs on port 5000
+Full address: http://127.0.0.1:5000 → “go to my computer, knock on door 5000”
+
+Create Requirements File (requirements.txt)
+------------------------------------------
+New-Item requirements.txt
+notepad requirements.txt
+
+Flask==2.3.2
+
+2.3.2
+The version number of Flask we want
+
+Docker file
+------------
+New-Item Dockerfile
+notepad Dockerfile
+
+# Use Python 3.11 slim base image
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements and install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy Flask app
+COPY app.py .
+
+# Expose port 5000
+EXPOSE 5000
+
+# Run the app
+CMD ["python", "app.py"]
+
+Explanation
+-------------------
+1.FROM python:3.11-slim
+-------------------------
+This sets the base image.
+Docker images are built in layers.
+python:3.11-slim means:
+Use official Python image
+Version: 3.11
+“slim” → lightweight version (smaller size)
+Think of this as:
+"Start with a mini Linux that already has Python installed."
+
+2️.WORKDIR /app
+---------------
+Sets the working directory inside the container.
+All next commands like COPY and RUN will happen inside /app.
+Like:
+"Go inside folder /app in the container and work there."
+
+3.COPY requirements.txt .
+------------------------
+Copies requirements.txt from your system → into container /app.
+. means → copy to the current working directory (/app).
+
+4️.RUN pip install --no-cache-dir -r requirements.txt
+--------------------------------------------------
+This runs inside the container.
+Installs all Python packages written in requirements.txt.
+--no-cache-dir → saves storage (does not keep pip cache)
+
+5️.COPY app.py .
+---------------
+Copies your Flask application file into the container.
+
+6️. EXPOSE 5000
+-----------------
+This tells Docker that your app will use port 5000.
+It does NOT open the port by itself.
+You still need to map it during docker run -p.
+
+7️.CMD ["python", "app.py"]
+----------------------------
+This is the command that runs automatically when the container starts.
+Equivalent to:
+python app.py
+
+This starts your Flask application.
+
+Build Docker Image
+------------------------
+docker build -t flask-app .
+
+docker build → build image
+-t flask-app → name the image
+. → build from current folder
+
+Run Docker Container
+----------------------
+docker run -p 5000:5000 flask-app
+
+Output in PowerShell:
+
+* Running on all addresses (0.0.0.0)
+* Running on http://127.0.0.1:5000
+* Running on http://172.17.0.2:5000
+
+
+Important Note:
+
+Use http://localhost:5000 in your browser, not the container IP (172.17.x.x).
+
+localhost works because Docker maps container port to your host machine.
+
+127.0.0.1 sometimes works, but Windows may handle it differently, so always prefer localhost.
+
+Layered Architecture
+---------------------
+Each instruction → creates one layer.
+
+Advantages:
+           Faster builds (cache)
+           Reuses unchanged layers
+           Efficient storage
+
+for opening a docker file:
+           vi /root/webapp-color/Dockerfile
