@@ -1,0 +1,22 @@
+Environment Variables:
+----------------------
+ Are key–value pairs used to store configuration settings outside the code.
+ They allow you to change values (like color, port, username, password) without editing the program.
+
+They make your app:
+                   Easy to configure
+                   Easy to move between environments (dev → prod)
+                   Safe (no hard-coded secrets)
+
+Example (Very Simple)
+Docker command:
+docker run -e APP_COLOR=blue kodekloud/simple-webapp
+
+What happens?
+-e means pass environment variable
+
+Inside the container:
+APP_COLOR = "blue"
+
+
+The app will use this value (like showing blue color theme).
