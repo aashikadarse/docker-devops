@@ -1,0 +1,74 @@
+What is a Docker Registry?
+-------------------------
+A Docker registry is a storage server where Docker images are stored.
+
+Think of it like:
+Play Store → stores apps
+Docker Registry → stores Docker images
+
+You can push (upload) and pull (download) images from it.
+
+Types of Registries:
+                   Public registry
+                   Examples:
+                             Docker Hub
+                             GitHub Container Registry
+                    Private registry
+                    A registry you host yourself, usually inside your company or locally.
+
+Create Your Own Private Registry (Local)
+----------------------------------------
+Run this Docker registry on your machine:
+
+docker run -d --name my-registry -p 5000:5000 --restart=always registry:2
+
+
+✔ This starts a private registry on:
+http://localhost:5000
+
+Pull Images Before Pushing
+----------------------------
+You must first pull the images you want to push.
+
+docker pull nginx:latest
+docker pull httpd:latest
+
+Tag Images for the Private Registry
+---------------------------------
+Docker registry identifies images using this format:
+
+<registry-url>/<image-name>:<tag>
+
+
+Since our local registry runs at localhost:5000:
+
+Tag nginx
+docker tag nginx:latest localhost:5000/nginx:latest
+
+Tag httpd
+docker tag httpd:latest localhost:5000/httpd:latest
+
+ Push Images to Your Registry
+ ----------------------------
+Push nginx
+docker push localhost:5000/nginx:latest
+
+Push httpd
+docker push localhost:5000/httpd:latest
+
+ Pull Images from the Registry (Test)
+------------------------------------
+Now try pulling images back from your registry:
+
+Pull nginx
+docker pull localhost:5000/nginx:latest
+
+Pull httpd
+docker pull localhost:5000/httpd:latest
+
+Check What Is Stored in the Registry
+curl http://localhost:5000/v2/_catalog
+
+
+You will see:
+{"repositories":["nginx","httpd"]}
