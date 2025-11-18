@@ -1,0 +1,200 @@
+Docker Compose:
+ Is a tool that helps you run multiple Docker containers together using a single file.
+
+Simple Explanation:
+Imagine you have a project with:
+                                1 container for Flask app
+                                1 container for MySQL database
+                                1 container for Redis cache
+
+Instead of running each container with long docker run commands,
+Docker Compose lets you describe everything in one YAML file called docker-compose.yml.
+
+YAML = “YAML Ain’t Markup Language”
+It is a human-friendly data format used for configuration files.
+
+You see YAML in:
+Docker Compose (docker-compose.yml)
+Kubernetes (deployment.yaml)
+GitHub Actions (workflow.yml)
+Many server configuration tools
+
+Because it is:
+✔ Easy to read
+✔ Easy to write
+✔ Structured
+✔ Works well for configuration
+✔ Uses indentation instead of brackets
+
+Originally YAML files used .yaml,
+but developers wanted a shorter version → .yml.
+Both became popular, so both are allowed.
+
+eg:
+version: '3.8'
+
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+
+Explanation
+services: → List of containers
+web: → Your container name
+image: → Which image to run (nginx)
+ports: → Map port
+8080 = your laptop
+80 = container port (nginx default)
+
+Then you just run:
+docker-compose up
+And all containers start together, connected properly.
+
+What Docker Compose Does
+---------------------------
+Defines multiple containers (services)
+Starts/stops all containers with one command
+Manages networking between containers
+Handles environment variables
+Supports volumes and port mapping
+Makes deployment easier
+
+--------------------------Docker-Compose Voting App example----------------------------------------
+STEP 1 — Clone the GitHub Repository
+         Open your terminal and run:
+                   git clone https://github.com/dockersamples/example-voting-app
+
+
+This will create a folder:
+example-voting-app/
+
+STEP 2 — Go Inside the Project
+
+cd example-voting-app
+Inside this folder, you will see subfolders:
+
+├── vote        (Frontend)
+├── worker      (Background worker)
+├── result      (Result app)
+└── README.md
+
+But the main file you need is docker-compose.yml.
+
+STEP 3 — Create docker-compose.yml File
+Inside the main folder, create a file:
+                                      nano docker-compose.yml
+
+Paste this official and correct compose file 
+
+docker-compose.yml
+version: '3'
+
+services:
+
+  vote:
+    build: ./vote
+    ports:
+      - "5000:80"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+
+  worker:
+    build: ./worker
+    depends_on:
+      - redis
+      - db
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+  result:
+    build: ./result
+    ports:
+      - "5001:80"
+    depends_on:
+      - db
+
+
+                          +---------+
+                          |  USER   |
+                          +----+----+
+                               |
+        -------------------------------------------------
+        |                                               |
++---------------+                               +---------------+
+|     vote      | <-- Python                     |    result    | <-- Node.js
++-------+-------+                               +-------+-------+
+        |                                               |
+        v                                               v
++---------------+                               +---------------+
+|    redis      |  (stores vote temporarily)    |      db       |  (PostgreSQL)
++-------+-------+                               +-------+-------+
+        \__________________     ________________________/ 
+                           \   /
+                        +---------+
+                        | worker  |  (.NET app moves data)
+                        +---------+
+
+
+
+What Each Service Does
+vote
+Frontend website
+Users click Cats or Dogs
+
+Port mapping:
+your PC → container
+5000 → 80
+
+redis
+Stores votes temporarily
+
+worker
+Reads votes from Redis
+Saves votes into PostgreSQL
+
+db (PostgreSQL)
+stores final vote counts
+
+result
+Shows final results
+
+Port:
+5001 → 80
+
+STEP 4 — Build and Run All Containers
+Run this inside the project folder:
+docker-compose up --build
+
+
+This command will:
+
+✔ Build images
+✔ Start Redis
+✔ Start DB
+✔ Start worker
+✔ Start vote app
+✔ Start result app
+
+STEP 5 — Open the Applications
+
+Open in your browser:
+
+🟩 Voting Page (Frontend)
+http://localhost:5000
+
+🟦 Results Page (Backend)
+http://localhost:5001
+
+
+Now:
+Click "Cats" or "Dogs" on voting page
+Watch results update live on result page
+
