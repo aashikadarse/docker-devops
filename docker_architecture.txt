@@ -1,0 +1,26 @@
+When you install docker,you get two major components :
+                                                      Docker client
+                                                      Docker server(Daemon , Docker Engine)
+
+        +------------------+
+        |   Docker Client  |
+        +------------------+
+                 |
+                 |  communicates via
+                 |     REST API
+                 v
+        +------------------+
+        |     REST API     |
+        +------------------+
+                 |
+                 v
+        +------------------+
+        |   Docker Server  |
+        |  (Docker Daemon) |
+        +------------------+
+
+
+Component	                        Role	                       Real-life example
+Docker Client                  	Sends commands	                Remote control
+REST API	                      Communication channel	          Remote signal
+Docker Server (Daemon)	        Executes commands, runs containers	TV
