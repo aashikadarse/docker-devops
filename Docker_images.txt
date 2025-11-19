@@ -1,4 +1,4 @@
-Docker-image
+Docker-image : Is an object that contains an OS filesystem,an application and all other dependencies.
 ------------
 A lightweight package containing:
                                  Application code
