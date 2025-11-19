@@ -1,0 +1,6 @@
+Dokcer Hub:
+       It is a service provided by Docker for finding and sharing container images.
+       It's a repository if container images.
+
+       docker image pull <image name > : To pull images from docker hub.
+       ex: docker image pull nginx
