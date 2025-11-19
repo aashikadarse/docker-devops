@@ -1,0 +1,84 @@
+Layered Architecture: commands that modify the filesystem create a layer
+
+                    DOCKER IMAGE LAYERS (READ-ONLY)
+          -----------------------------------------------------
+          |  Layer 1: FROM ubuntu:1.04                       |
+          |        Image ID: d3a1133                         |
+          |        Size: 188.1 MB                            |
+          -----------------------------------------------------
+          |  Layer 2: COPY ./app                             |
+          |        Image ID: c2201                           |
+          |        Size: 194 KB                              |
+          -----------------------------------------------------
+          |  Layer 3: RUN make /app                          |
+          |        Image ID: d74508fb                        |
+          |        Size: 1895 KB                             |
+          -----------------------------------------------------
+          |  Layer 4: CMD python /app/app.py                 |
+          |        Image ID: 91e54                           |
+          |        Size: 0 B                                 |
+          -----------------------------------------------------
+                              (READ-ONLY IMAGE LAYERS)
+                                    LOCKED
+                                    R / O
+                                   (Cannot change)
+          =====================================================
+
+
+                     DOCKER CONTAINER LAYER (READ-WRITE)
+          -----------------------------------------------------
+          |     Thin R/W Layer (created when container runs)  |
+          |                                                   |
+          |   Stores runtime changes:                         |
+          |     - Files written inside container              |
+          |     - Log files                                   |
+          |     - Temporary files                             |
+          |     - Installed packages inside running container |
+          -----------------------------------------------------
+                              (READ-WRITE)
+                                 R / W
+                 Only this layer grows when container runs
+          =====================================================
+
+
+Nothing is done in the container so the size was 0
+
+           Read / Write (0 MB)         Read / Write (0 MB)
+          ---------------------       ----------------------
+          |    Container 1     |     |     Container 2     |
+          |     (R/W layer)    |     |      (R/W layer)    |
+          ---------------------       --------------------- 
+                         \                /
+                          \              /
+                           \            /
+                            \          /
+                             \        /
+                              \      /
+                               \    /
+                                \  /
+                                 \/
+                     ---------------------------
+                     |      IMAGE (70 MB)      |
+                     |    READ-ONLY LAYERS     |
+                     ---------------------------
+
+All changes made to the running container, such as writing new file,modifying existing files and deleting files,
+are writtn to to this thin writable conatiner layer .
+
+echo hello > sample.txt 
+ Now the size of container changes cause it is modified 
+
+when we do ls we have the merged view 
+R/W layer - container layer
+Read only layer - image layer 
+
+Docker uses storage drivers to store data in the writable layer of conatiner 
+  docker's writable layer does not persist after the conatiner is deleted .(means if the conatiner is stopped or deleted the data inside it is also deleted)
+  this kind of data is persistent.
+
+If you want to store the data:
+Docker has two ways to store data of conatiner on the host machine if the conatiner stops:
+> Volumes
+> Bind mounts 
+
+This Kind of data is persistent.
