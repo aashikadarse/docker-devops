@@ -1,0 +1,26 @@
+VMware INC. - Virtual machine that allowed us to run our application on a single server.
+
+To address the shortcomings of VM, containers were developed.
+Container is analogous to the VM. One major difference is that containers do not require
+their own complete OS - conatiners share the host's OS.
+a VM is a small computer inside a big computer.
+
+These containers were difficult to set up .So, Docker Inc , made containers simple.
+Docker utilized LXC containers.
+
+No, you normally do NOT need to install a VM manually.
+But Docker Desktop internally uses a small virtual machine on Windows and macOS.
+
+Docker needs the Linux kernel
+Docker engine uses: 
+                   cgroups
+                   namespaces
+                   overlay file system
+
+These features exist only in Linux.
+
+Docker (containers)
+     ↓
+Linux VM (created by Docker Desktop)
+     ↓
+Linux Kernel (kernel features needed by Docker)
