@@ -24,3 +24,59 @@ Docker (containers)
 Linux VM (created by Docker Desktop)
      ↓
 Linux Kernel (kernel features needed by Docker)
+
+
+Docker containers
+•To run a container
+
+    •docker run –it ubuntu /bin/bash  
+
+it - This is actually two flags:
+    -i = interactive
+                  Keeps the container input open so you can type commands inside it.
+    -t = terminal
+                  Gives you a terminal-like interface inside the container.
+
+Together:-it means "open an interactive terminal inside the container."
+
+Run the bash shell  program located in the folder /bin.
++--------------------------+
+|      Terminal Window     |  <--- the interface
+|  +--------------------+  |
+|  |     bash shell     |  |  <--- program interpreting commands
+|  +--------------------+  |
++--------------------------+
+
+
+•To check all running containers
+
+    •docker ps
+
+•To check all running and exited/stopped containers
+
+    •docker ps -a
+
+ctrl p+q - come out of container 
+docker attach idnumber - it attaches back into the container
+
+To remove a container first we need to stop the conatiner and then remove
+1.check if the container is running or not using docker ps -a 
+2.if running stop - docker stop id
+3.remove:  docker rm id 
+
+•Attaching to running containers
+
+•docker attach <container name or container ID>
+
+•To stop a container
+
+•docker stop <container name or container ID>
+
+•To kill the container
+
+•docker rm <container name or container ID>
+
+Running containers in detached mode:
+
+docker run -d <image name>
+runs the program in background 
