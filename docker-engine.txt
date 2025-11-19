@@ -1,0 +1,173 @@
+Docker Engine is the core part of Docker — 
+                       the main software that runs containers on your system.
+
+If Docker were a car:
+Docker Engine = the engine
+Images = fuel
+Containers = the running car
+
+Components of Docker Engine
+-----------------------------
+Docker Engine has three main parts:
+
+1️.Docker Daemon (dockerd)
+--------------------------
+Runs in the background
+Manages images, containers, networks, volumes
+Actually creates and runs containers
+Think of it as the brain.
+
+2️.Docker CLI (docker command)
+----------------------------
+The command-line tool you use
+
+Example:
+docker run nginx
+docker ps
+docker images
+CLI sends instructions to the Docker Daemon.
+
+3️.REST API
+---------
+The daemon and CLI talk using an API
+Advanced tools use this API to control Docker
+
+How Docker Engine Works (Simple Flow)
+You type command → CLI → REST API → Docker daemon → Container runs
+
+
+Example:
+You type: docker run nginx
+Docker CLI sends request to daemon
+Daemon:
+Downloads nginx image
+Creates a container from it
+Starts the container
+
+Why Docker Engine is Important?
+
+✔ Creates containers
+✔ Runs, stops, deletes containers
+✔ Manages storage (volumes)
+✔ Manages networking
+✔ Pulls images from registry
+✔ Securely isolates containers
+
+Without Docker Engine, Docker cannot run containers.
+
+Two Versions: CE & EE
+Version	Meaning	Used by:
+                        Docker Engine Community Edition (CE)	Free	Developers, learners
+                        Docker Engine Enterprise Edition (EE)	Paid, more secure	Companies
+Example Commands That Use Docker Engine:
+                                        docker run
+                                        docker pull
+                                        docker push
+                                        docker ps
+                                        docker stop
+                                        docker rm
+                                        docker images
+
+
+All these commands communicate with Docker Engine.
+
+Containerization:
+------------------
+Containerization means:
+Running applications in isolated environments on the same OS.
+This isolation is done using:
+                            Namespaces → isolate what a process can see
+                            cgroups → control how much resources a process can use
+                            Together they form the foundation of Docker and Linux containers.
+
+Linux Namespaces
+-----------------
+Namespaces isolate system resources for each container.
+
+Think of namespaces like:
+
+“Each container gets its own separate world.”
+
+PID Namespace (Process ID namespace)
+-------------------------------------
+What is PID Namespace?
+It isolates process IDs inside a container.
+
+What it does?
+Each container gets its own process table.
+Process with PID 1 inside container is not PID 1 on the host.
+You cannot see host processes from inside container.
+
+Example:
+
+On host:
+-------
+ps -e
+PID   CMD
+1     systemd
+500   docker
+1000  bash
+
+
+Inside container:
+----------------
+ps -e
+PID   CMD
+1     python
+5     nginx
+
+
+See? Container has its own PID 1, even though the host already has its own PID 1.
+
+cgroups (Control Groups)
+---------------------------
+What are cgroups?
+cgroups control how much resources a container can use.
+
+Resources include:
+                  CPU
+                  Memory
+                  IO (disk)
+                  Network
+                  Processes (pids)
+
+What cgroups do
+-----------------
+They ensure containers don’t use all host resources.
+
+Examples of cgroups usage in Docker
+1️.Limit memory
+docker run -m 256m nginx
+
+Container gets only 256 MB RAM.
+
+2️.Limit CPU
+docker run --cpus="1.5" nginx
+
+Container can use 1.5 CPU cores only.
+
+3️. Limit number of processes
+docker run --pids-limit=100 nginx
+
+Container can create max 100 processes.
+
+
+Simple Analogy
+Namespaces = separate rooms
+Each container gets its own room where it sees only its own things.
+cgroups = electricity and water limits
+Each room gets controlled power/water so it doesn’t waste everything.
+
+ Final Clear Summary
+ ---------------------
+ Namespaces (like PID)
+
+→ isolate what a container can see
+→ each container has its own process table
+→ container PID 1 ≠ host PID 1
+
+  cgroups
+→ limit how much CPU, RAM, IO container uses
+→ prevent containers from consuming all resources
+
+Together they enable lightweight, secure, isolated containers.
