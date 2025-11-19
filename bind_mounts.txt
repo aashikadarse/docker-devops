@@ -1,0 +1,33 @@
+Bind mounts:
+  Bind mount means using a folder from your own computer inside the container.
+  Docker takes a real folder from your system and binds (connects) it to a folder inside the container.
+
+  Docker run -d -v /tmp:/usr/share/nginx/html   <-- conatiner directory 
+                     ^
+                     |
+                    file or directory
+                    on host machine
+
+
+
+  Docker Volume (Docker manages storage)                                       Bind Mount (You choose a folder)
+         [Docker Volume]                                                               [Your Host Folder]
+      [Docker Volume]  /var/lib/docker/volumes/my_vol/_data                          C:/users/aashika/project
+                                                                                           
+                │                                                                              |
+                ▼                                                                              ▼
+            +--------------------+                                                      +--------------------+                             
+             |    CONTAINER       |                                                       |    CONTAINER       |
+             |     /app           |                                                       |     /app           |
+            +--------------------+                                                       +--------------------+
+                                                                                                                                                                 
+                                                            
+
+    --mount : it is more explicit and verbose .
+      
+      The biggest difference is that the -v syntax combines all the options
+      together in one field ,while the -mount syntax separates them
+
+ - - >  docker run -d -it --name devtest --mount type=bind,source="$(pwd)"/target,target=/app nginx:latest
+
+      Take the folder target from my current directory and mount it into the Nginx container at /app.
