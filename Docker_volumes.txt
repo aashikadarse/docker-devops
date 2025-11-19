@@ -1,0 +1,27 @@
+Docker volumes:  Volumes are preffered mechanism for persisting data generatedby and used by Docker conatiners
+--------------
+create a Docker volume using the below command:
+  Docker volume create <vol_name>
+
+List the volume :
+    Docker volume list 
+Run a conatiner and attach a volume to it 
+    Docker run -d -v <vol_name>:/usr/share/nginx/html
+
+    eg:docker run --name conatiner1 -v my_vol:/usr/share/nginx/html -d nginx
+
+    docker run 
+  --name container1                → give container a name
+  -v my_vol:/usr/share/nginx/html  → connect Docker volume to Nginx website folder
+  -d nginx                         → run nginx server in background
+
+my_vol is a Docker Volume name created by Docker.
+If my_vol does NOT already exist, Docker automatically creates a volume with that name.
+
+/usr/share/nginx/html
+This is where Nginx keeps its website files.
+So Nginx looks at this folder inside the container to show your website.
+
+if you want to delete that volume then:
+
+-> docker volume rm my_vol
