@@ -1,0 +1,82 @@
+Docker Networking:
+------------------
+  Container networking refers to the ability for constiners to connect to and 
+  communicate with each other, or to non-docker workloads.
+
+  when we install docker, we get three network automatically
+  1.bridge
+  2.none
+  3.host
+
+IP address plays the major Role
+
+container 
+         \
+          \
+            bridge
+            172.16.*.*/16  ----- container
+            /
+           /
+    container
+
+    By default ,new conatiners are attached to bridge network
+
+You can also attach to other network such as host,
+None using --network option while creating a container 
+
+eg: docker run ubuntu--net=host
+
+when we do docker network inspect bridge 
+1. IP address
+2.docker creates an ethernet bridge interface called as 
+  Docker0 on Docker host 
+ docker0 is a virtual switch on your machine
+ All containers are plugged into this switch.
+
+
+when containers are running and connected to bridge networks, a pair of network
+sockets is created.One is assigned to the container as eth0
+and the other is assigned/connected to the bridge as vethX 
+where X is any random string. 
+
+                 +--------------------+
+                 |     docker0        |   <-- Bridge Network
+                 +--------------------+
+                     ▲           ▲
+                     |           |
+                veth45ab     veth98k2
+                     |           |
+             eth0 in C1      eth0 in C2
+                     |           |
+              Container 1    Container 2
+            172.17.0.2      172.17.0.3
+
+
+Container eth0 connects to
+vethX on host
+which connects to bridge docker0
+which connects all containers
+
+Bridge Network + Port Mapping Together:
+
+               +----------------+
+               |   INTERNET     |
+               +----------------+
+                       |
+               +----------------+
+               |   HOST (You)   |
+               |localhost:8080  |
+               +----------------+
+                       |
+        (port mapping: 8080 → 80)
+                       |
+     =================================================
+                 Docker Bridge Network
+              Subnet: 172.17.0.0/16
+     =================================================
+             |                        |
+   +----------------+       +----------------+
+   | Container A    |       | Container B    |
+   | 172.17.0.2     |       | 172.17.0.3     |
+   | Port 80 open   |       | Port 5000 open |
+   +----------------+       +----------------+
