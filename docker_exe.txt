@@ -1,0 +1,15 @@
+Docker Project: Building a Custom Nginx Web Server
+
+Set Up Your Environment: Ensure you have Docker installed on your system. 
+                         If not, follow the installation instructions provided.
+
+Craft Your Dockerfile: Using Ubuntu as the base image, write a Dockerfile
+                       that installs Nginx and configures it to serve a simple 
+                       web page displaying the message: "Hello! This is a sample web app."
+
+Build and Run Your Container: Once your Dockerfile is ready, build your Docker 
+                              image and run a container based on it.
+
+Test Your Web Server: Access your Nginx web server from a web browser to ensure
+                      it's serving the expected message.
+
